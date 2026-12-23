@@ -1,0 +1,56 @@
+# Copy to config.yaml and supply your own service settings.
+llm:
+  provider: openai_compatible
+  model: ''
+  temperature: 0.2
+  timeout_s: 300
+  api_key: ''
+  base_url: ''
+llm_predata:
+  provider: openai_compatible
+  model: ''
+  temperature: 0.3
+  timeout_s: 120
+  api_key: ''
+  base_url: ''
+embedding:
+  provider: ''
+  model: ''
+  api_key: ''
+  base_url: ''
+  timeout_s: 120
+modules:
+  intent: true
+  retrieval_data: true
+  retrieval_knowledge: true
+  codegen: true
+  code_verify: true
+controller:
+  max_iters: 3
+  repeat_error_limit: 2
+  auto_verify_after_codegen: true
+retrieval:
+  top_k: 5
+  product_similarity_min: 80
+  dim: 1024
+amap:
+  api_key: ''
+milvus:
+  host: ''
+  port: ''
+  token: ''
+  database: ''
+  dynamic_field: false
+  index:
+    index_type: AUTOINDEX
+    metric_type: IP
+  collection_operators: ''
+  collection_tasks: ''
+llm_official:
+  api_key: ''
+judge:
+  provider: ''
+  model: ''
+  api_key: ''
+  base_url: ''
+  timeout_s: 120

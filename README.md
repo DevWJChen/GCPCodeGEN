@@ -293,6 +293,10 @@ python -m src.paper_benchmarks.summary_all_results_with_difficulty
 
 Benchmark outputs are written to `benchmarks_results/`, including per-case records, experiment indices, structural metrics, correctness judgments, and difficulty-level summaries.
 
+### Supplementary Agent Comparison
+
+The supplementary experiments compare GCPCodeGEN with two OGE-adapted approaches inspired by GeoCogent and GeoAgent. See [agent_comparison/README.md](agent_comparison/README.md) for the adapted implementations, experimental setup, and reproduction instructions.
+
 ---
 
 ## 📖 Citation
