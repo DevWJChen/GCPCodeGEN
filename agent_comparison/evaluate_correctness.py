@@ -11,7 +11,7 @@ RAG = ROOT.parent
 DEFAULT_RUN = ROOT / "benchmarks_results/agent_comparison"
 JUDGE_CONFIG = ROOT / "config.yaml"
 METHODS = ("OURS", "Single_Agent", "Multi_Agent")
-MODEL = "qwen3.8-max"
+MODEL = None
 
 
 def configure(run, config_path=JUDGE_CONFIG, model=None, inspect_only=False):
@@ -25,7 +25,17 @@ def configure(run, config_path=JUDGE_CONFIG, model=None, inspect_only=False):
 
     local = config.load_config(str(config_path)) if Path(config_path).is_file() else {}
     judge_settings = local.get("judge", {})
-    MODEL = model or judge_settings.get("model") or "qwen3.8-max"
+    batch.RUN_DIR = run
+    batch.EXPERIMENTS = list(METHODS)
+    batch.TEST_MODE = False
+    MODEL = model or judge_settings.get("model")
+    if not MODEL:
+        registry = batch.load_json(batch.get_out_dir() / "batch_jobs_registry.json", [])
+        recorded_models = {row["model"] for row in registry if row.get("model")}
+        if len(recorded_models) == 1:
+            MODEL = recorded_models.pop()
+    if inspect_only and not MODEL:
+        MODEL = "inspection-model"
 
     def judge_config(_path):
         llm = dict(judge_settings)
@@ -33,14 +43,11 @@ def configure(run, config_path=JUDGE_CONFIG, model=None, inspect_only=False):
             # The client only constructs JSONL requests in this stage.
             llm.update(provider="dashscope", api_key="local-inspection-only",
                        base_url="https://example.invalid/v1", timeout_s=120)
-        elif not all(llm.get(k) for k in ("provider", "api_key", "base_url", "timeout_s")):
-            raise ValueError("Supply the judge service settings in config.yaml.")
+        elif not MODEL or not all(llm.get(k) for k in ("provider", "api_key", "base_url", "timeout_s")):
+            raise ValueError("Supply the judging model and service settings in config.yaml.")
         llm["model"] = MODEL
         return {"llm": llm}
 
-    batch.RUN_DIR = run
-    batch.EXPERIMENTS = list(METHODS)
-    batch.TEST_MODE = False
     batch.BATCH_ENABLE_THINKING = False
     batch.load_config = judge_config
 

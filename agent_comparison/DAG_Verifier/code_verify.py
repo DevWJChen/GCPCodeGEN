@@ -103,7 +103,7 @@ try:
     wheel = Path(sys.argv[4])
     sys.path.insert(0, str(wheel))
     import oge
-    # OGE 2.1.3 uses a fixed registry path; redirect the loader in this subprocess.
+    # Redirect the SDK registry loader within this subprocess.
     def load_paper_algorithms():
         with open(registry_path, "r", encoding="utf-8") as f:
             return json.load(f)
